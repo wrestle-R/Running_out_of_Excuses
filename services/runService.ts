@@ -597,3 +597,9 @@ export async function upsertRuns(activities: NormalizedStravaActivity[]) {
     updated: succeeded - inserted,
   };
 }
+
+
+export async function listRunYears(): Promise<number[]> {
+  const rows = await prisma.$queryRaw<{ year: number }[]>`SELECT DISTINCT EXTRACT(YEAR FROM "startDate")::int AS year FROM public."Runs" ORDER BY year DESC`;
+  return rows.map(row => row.year);
+}

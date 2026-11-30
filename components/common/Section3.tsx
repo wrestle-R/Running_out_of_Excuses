@@ -121,7 +121,7 @@ const monthsData: TimelinePeriod[] = [
 	},
 ];
 
-const availableYears = Array.from(new Set(monthsData.map((month) => month.year))).sort(
+const initialYears = Array.from(new Set(monthsData.map((month) => month.year))).sort(
 	(a, b) => b - a
 );
 const AUTO_RETRY_MAX_ATTEMPTS = 3;
@@ -131,7 +131,8 @@ const PRELOAD_TIMELINE_YEAR = 2025;
 const RUNS_WARMUP_LIMIT = 24;
 
 export function TimelineDemo() {
-	const [selectedYear, setSelectedYear] = useState(availableYears[0]);
+	const [availableYears, setAvailableYears] = useState(initialYears);
+	const [selectedYear, setSelectedYear] = useState(initialYears[0]);
 	const [timelineByYear, setTimelineByYear] = useState<Record<number, TimelineYearSummary>>({});
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -170,6 +171,8 @@ export function TimelineDemo() {
 				const summary = await fetchTimelineYear(selectedYear);
 
 				if (cancelled) return;
+                const years = (summary as TimelineYearSummary & { availableYears?: number[] }).availableYears;
+                if (years) setAvailableYears(Array.from(new Set([...initialYears, ...years])).sort((a,b) => b-a));
 
 				setTimelineByYear((current) => ({
 					...current,
@@ -272,8 +275,11 @@ export function TimelineDemo() {
 	const selectedSummary = timelineByYear[selectedYear];
 
 	// Build timeline data from month copy and lightweight year summary.
-	const timelineData = monthsData
-		.filter((month) => month.year === selectedYear)
+	const extraMonths: TimelinePeriod[] = (selectedSummary?.months ?? [])
+        .filter(item => item.totalRuns > 0 && !monthsData.some(period => period.year === selectedYear && item.month >= period.month && item.month <= (period.endMonth ?? period.month)))
+        .map(item => ({ key: new Date(Date.UTC(selectedYear,item.month-1,1)).toLocaleString("en-US",{month:"long",timeZone:"UTC"}), month:item.month, year:selectedYear, description:"", challenge:"" }));
+    const timelineData = [...monthsData.filter(month => month.year === selectedYear), ...extraMonths]
+        .sort((a,b) => a.month-b.month)
 		.map((month) => {
 			const periodMonths = selectedSummary?.months.filter(
 				(item) => item.month >= month.month && item.month <= (month.endMonth ?? month.month)
@@ -305,7 +311,7 @@ export function TimelineDemo() {
 							</span>
 						</div>
 						<div className="text-xs md:text-sm text-gray-400 mt-1 leading-relaxed">
-							<span className="font-bold text-white">Challenge:</span> {month.challenge}
+							{month.challenge && <><span className="font-bold text-white">Challenge:</span> {month.challenge}</>}
 						</div>
 					</div>
 				),

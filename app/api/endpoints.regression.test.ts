@@ -25,6 +25,7 @@ const getLatestStravaActivitiesMock = vi.hoisted(() => vi.fn());
 const iterateStravaActivityPagesMock = vi.hoisted(() => vi.fn());
 const listRunsMock = vi.hoisted(() => vi.fn());
 const listRunsPageMock = vi.hoisted(() => vi.fn());
+const listRunYearsMock = vi.hoisted(() => vi.fn().mockResolvedValue([2027,2026,2025]));
 const listTimelineYearSummaryMock = vi.hoisted(() => vi.fn());
 const countRunsMock = vi.hoisted(() => vi.fn());
 const upsertRunsMock = vi.hoisted(() => vi.fn());
@@ -48,6 +49,7 @@ vi.mock("@/services/runService", () => ({
   listRuns: listRunsMock,
   listRunsPage: listRunsPageMock,
   listTimelineYearSummary: listTimelineYearSummaryMock,
+  listRunYears: listRunYearsMock,
   countRuns: countRunsMock,
   upsertRuns: upsertRunsMock,
   removeLegacyCsvDuplicates: removeLegacyCsvDuplicatesMock,
@@ -244,6 +246,7 @@ describe("API endpoint regression suite", () => {
     expect(listTimelineYearSummaryMock).toHaveBeenCalledWith(2026);
     expect(body.year).toBe(2026);
     expect(body.months).toHaveLength(12);
+    expect(body.availableYears).toEqual([2027,2026,2025]);
     expectCorsHeaders(response);
   });
 

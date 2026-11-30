@@ -1,5 +1,5 @@
 import { jsonResponse, optionsResponse } from "@/lib/server/http";
-import { listTimelineYearSummary } from "@/services/runService";
+import { listRunYears, listTimelineYearSummary } from "@/services/runService";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,8 @@ export async function GET(request: Request) {
   const year = yearParam ? Number.parseInt(yearParam, 10) : new Date().getFullYear();
 
   try {
-    const summary = await listTimelineYearSummary(year);
-    return jsonResponse(summary);
+    const [summary, availableYears] = await Promise.all([listTimelineYearSummary(year), listRunYears()]);
+    return jsonResponse({...summary, availableYears});
   } catch (error) {
     console.error("Unable to load timeline:", error);
     return jsonResponse(
