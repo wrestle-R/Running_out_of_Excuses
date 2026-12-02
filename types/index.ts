@@ -20,6 +20,7 @@ export type RunActivity = {
   average_speed_kmph?: number | null;
   pace_min_per_km?: string | number | null;
   pace?: string | null;
+  estimatedMetrics?: boolean;
   description?: string | null;
   splits: RunSplit[];
   createdAt?: string;

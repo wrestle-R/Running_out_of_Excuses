@@ -236,9 +236,13 @@ function SplitRows({ splits }: { splits: RunSplit[] }) {
 
 function RunCard({ run }: { run: RunActivity }) {
   const [open, setOpen] = useState(false);
-  const walk = isWalk(run.pace_min_per_km, run.distance_km, run.elapsed_time_min);
+  const estimate = run.estimatedMetrics ? "≈ " : "";
+  const walk = !run.estimatedMetrics && isWalk(run.pace_min_per_km, run.distance_km, run.elapsed_time_min);
   const pace = formatPace(run.pace_min_per_km, run.distance_km, run.elapsed_time_min);
   const speed = paceToSpeed(run.pace_min_per_km, run.distance_km, run.elapsed_time_min);
+  const time = run.estimatedMetrics
+    ? `${estimate}${run.elapsed_time_min.toLocaleString("en-US", { maximumFractionDigits: 1 })} min`
+    : formatTime(run.elapsed_time_min);
   const description =
     run.description && run.description.trim() && run.description !== "No description 😶"
       ? run.description.trim()
@@ -267,6 +271,7 @@ function RunCard({ run }: { run: RunActivity }) {
             </CardTitle>
             <div className="mt-4 flex items-end gap-2">
               <span className="text-6xl font-black leading-none tracking-normal">
+                {run.estimatedMetrics && <span className="mr-1 text-2xl text-black/45">≈</span>}
                 {metricValue(run.distance_km)}
               </span>
               <span className="mb-1 text-2xl font-extrabold text-black/45">km</span>
@@ -276,8 +281,8 @@ function RunCard({ run }: { run: RunActivity }) {
 
         <CardContent className="px-5 pb-5">
           <div className="grid grid-cols-2 gap-2">
-            <StatPill icon={Gauge} label="Pace" value={pace} />
-            <StatPill icon={Clock3} label="Time" value={formatTime(run.elapsed_time_min)} />
+            <StatPill icon={Gauge} label="Pace" value={estimate + pace} />
+            <StatPill icon={Clock3} label="Time" value={time} />
           </div>
 
           <CollapsibleTrigger asChild>
@@ -299,7 +304,7 @@ function RunCard({ run }: { run: RunActivity }) {
             <div className="mb-5 grid grid-cols-2 gap-3">
               <div>
                 <div className="text-xs font-bold uppercase text-pure-white/45">Speed</div>
-                <div className="mt-1 text-xl font-black">{speed ? `${speed} km/h` : "—"}</div>
+                <div className="mt-1 text-xl font-black">{speed ? `${estimate}${speed} km/h` : "—"}</div>
               </div>
               <div>
                 <div className="text-xs font-bold uppercase text-pure-white/45">Splits</div>

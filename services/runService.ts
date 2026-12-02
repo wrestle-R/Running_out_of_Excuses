@@ -138,10 +138,12 @@ export function toRunActivity(run: {
   pace: string | null;
   description: string | null;
   splits: Prisma.JsonValue;
+  raw?: Prisma.JsonValue;
   createdAt: Date;
   updatedAt: Date;
 }): RunActivity {
   const stravaId = run.stravaId.toString();
+  const raw = run.raw ?? null;
 
   return {
     id: stravaId,
@@ -154,6 +156,8 @@ export function toRunActivity(run: {
     average_speed_kmph: run.averageSpeedKmph,
     pace_min_per_km: run.paceMinPerKm,
     pace: run.pace,
+    ...(isJsonObject(raw) && raw.source === "strava_embed"
+      ? { estimatedMetrics: true } : {}),
     description: run.description,
     splits: asSplitArray(run.splits),
     createdAt: run.createdAt.toISOString(),
